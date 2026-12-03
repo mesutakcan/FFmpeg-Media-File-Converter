@@ -2,47 +2,26 @@
 FFmpeg Media File Converter
 Open source utility that converts media files using FFmpeg.
 =============================
+v1.2
+04/12/2026
+=============================
 Mesut Akcan
 makcan@gmail.com
 youtube.com/mesutakcan
 mesutakcan.blogspot.com
-github.com/mesutakcan
-=============================
-v1.1 R19
-14/06/2025
-
-What's New in v1.1
-------------------
-- Settings Persistence:  
-  User settings (FFmpeg path, parameters, output extension) are now saved to an INI file and automatically loaded on startup.  
-- "Save settings on Exit" Option:  
-  Added a checkbox to control whether settings are saved on exit.
-- Improved Menu System:  
-  Menu items and context menu items are now dynamically enabled/disabled based on the ListView state (selection, file count, etc.).
-- Unified UI Update Function:  
-  Button and menu enable/disable logic is now handled by a single `UpdateUI` function instead of separate functions.
-- Download & Help Buttons:  
-  Added buttons and menu items for downloading FFmpeg and accessing FFmpeg/format documentation directly.
-- Drag & Drop and Command Line Improvements:  
-  Drag & drop and command line file adding logic is more robust and unified.
-- Status Window Enhancements:  
-  Status window (conversion progress) is improved and resizes more responsively.
-- Improved Error Handling:  
-  More user-friendly error messages and checks (e.g., for FFmpeg path validity).
-- Code Refactoring:  
-  More modular and readable code structure, with global variables and settings handled more cleanly.
-=============================
 */
+
 #Requires AutoHotkey v2.0
 
 appName := "FFmpeg Media File Converter"
-appVer := "v1.1"
+appVer := "v1.2"
 
 iniFile := A_ScriptDir "\settings.ini" ; Settings file
 margin := 10
 mainGuiDim := { w: 600, h: 500 } ; Main Gui size
 statusGuiDim := { w: 600, h: 350 } ; Status Gui size
 cancelConvert := false ; Flag to cancel conversion
+isConverting := false ; Indicates whether a conversion is running
 
 links := {
   ffmpeg: "https://ffmpeg.org/ffmpeg.html", ; FFmpeg download link
@@ -52,12 +31,12 @@ links := {
 
 ; Menu Text
 menuTxt := {
-  add: "&Add file`tIns", ; Add File
-  remove: "&Remove from list`tDel", ; Remove from List
+  add: "&Add file", ; Add File
+  remove: "&Remove from list", ; Remove from List
   clear: "&Clear list", ; Clear List
-  convert: "C&onvert all`tCtrl+Enter", ; Convert All
-  select: "&Select all`tCtrl+A", ; Select all
-  deselect: "&Deselect all`tEsc", ; Deselect all
+  convert: "C&onvert all", ; Convert All
+  select: "&Select all", ; Select all
+  deselect: "&Deselect all", ; Deselect all
   exit: "&Exit`tAlt+F4", ; Exit
   file: "&File", ; File menu
   help: "&Help", ; Help menu
@@ -88,7 +67,7 @@ btnFFmpegDownload := mainGui.AddButton("x+1", "Download FFmpeg")
 btnFFmpegDownload.OnEvent("Click", (*) => Run(links.ffmpegdownload)) ; Download FFmpeg button
 
 txtFFmpegParams := mainGui.AddText("xm y+15", "FFmpeg Parameters:")
-edtFFmpegParams := mainGui.AddEdit("x+10 yp-5 w200", "-acodec pcm_s16le") ; Default FFmpeg parameters
+edtFFmpegParams := mainGui.AddEdit("x+10 yp-5 w200", "") ; Let FFmpeg choose a codec based on the output format by default
 edtFFmpegParams.OnEvent("Change", SetSettingsChanged)
 
 btnFFmpegHlp := mainGui.AddButton("x+1", "?") ; Help button for FFmpeg
@@ -157,15 +136,6 @@ statusGui.OnEvent("Size", statusGuiSize)
 statusGui.OnEvent("Close", statusGuiClose) ; Close event
 ;--------------------------------------------
 
-; --- Hotkeys ---
-#HotIf WinActive("ahk_id " mainGui.Hwnd)
-Del:: RemoveSelected()
-Insert:: AddFiles()
-^Enter:: ConvertFiles()
-^a:: SelectAll(true)
-Esc:: SelectAll(false)
-#HotIf
-
 ; --- Add files from command line parameters ---
 if A_Args.Length {
   duplicateCount := 0
@@ -215,6 +185,7 @@ BrowseFFmpeg(*) {
   if selectedFile := FileSelect(1, edtFFmpeg.Text, "Select FFmpeg", "FFmpeg (ffmpeg.exe)") {
     if FileExist(selectedFile) {
       edtFFmpeg.Text := selectedFile
+      SetSettingsChanged()
     } else {
       MsgBox("The selected FFmpeg file could not be found.", "Error", "Icon!")
     }
@@ -224,6 +195,8 @@ BrowseFFmpeg(*) {
 ; Adds a file to the ListView if it is not already present.
 AddFileToListView(filePath) {
   SplitPath(filePath, &fileName, &dir)
+  if !dir
+    dir := A_WorkingDir
   if FindRowInListView(dir, fileName) {
     return false
   }
@@ -305,6 +278,7 @@ statusGuibtnCancelCloseClick(*) {
   ; Cancel button
   if btnOK.Text != "Close" {
     cancelConvert := true
+    SB2.SetText("Cancellation requested. Waiting for the current file to finish.")
     return
   }
 
@@ -313,6 +287,13 @@ statusGuibtnCancelCloseClick(*) {
 }
 
 statusGuiClose(*) {
+  global cancelConvert, isConverting
+  if isConverting {
+    cancelConvert := true
+    SB2.SetText("Cancellation requested. Waiting for the current file to finish.")
+    return true
+  }
+
   cancelConvert := false
   btnOK.Text := "Cancel"
   LV2.Delete() ; Clear the status ListView
@@ -323,13 +304,24 @@ statusGuiClose(*) {
 
 ; Converts files using FFmpeg based on the selected parameters.
 ConvertFiles(*) {
-  global cancelConvert
+  global cancelConvert, isConverting
   ffmpegPath := Trim(edtFFmpeg.Text)
   if !FileExist(ffmpegPath) {
     MsgBox("ffmpeg.exe not found. Please specify a valid FFmpeg path.", "Error", "Icon!")
     return
   }
 
+  ext := Trim(edtOutputExt.Text)
+  if ext = "" {
+    MsgBox("Output extension cannot be empty. Please enter an extension (for example, wav).", "Error", "Icon!")
+    return
+  }
+  if !RegExMatch(ext, "^\.") {
+    ext := "." ext
+  }
+
+  cancelConvert := false
+  isConverting := true
   statusGui.Show() ; Show the status window
   statusGui.Opt("+OwnDialogs") ; Allow the status window to own dialogs
   statusGui.Opt('+Owner' mainGui.hwnd) ; Set the owner of the status window to the main window
@@ -337,16 +329,13 @@ ConvertFiles(*) {
   convertedCount := 0
   failedCount := 0
   totalFiles := LV1.GetCount()
-  ext := Trim(edtOutputExt.Text)
-  if !RegExMatch(ext, "^\.") {
-    ext := "." ext
-  }
   parameter := " " Trim(edtFFmpegParams.Text) " "
 
   loop totalFiles { ; Loop through all files in the ListView
     if cancelConvert {
-      btnOK.Text := "Close"
       cancelConvert := false
+      isConverting := false
+      btnOK.Text := "Close"
       SB2.SetText("Conversion was canceled by the user.")
       return
     }
@@ -370,12 +359,17 @@ ConvertFiles(*) {
         LV2.Modify(0, "-Select") ; Deselect all items
         LV2.Modify(row, "Select Vis") ; Select the current item
         try {
-          RunWait(cmd, , "Hide")
-          if FileExist(outputFile) {
+          exitCode := RunWait(cmd, , "Hide")
+          if exitCode = 0 && FileExist(outputFile) {
             LV2.Modify(row, , , "Converted", fName ext)
             convertedCount++
           } else {
-            LV2.Modify(row, , , "ERROR: Conversion failed")
+            if exitCode != 0 {
+              errorMessage := "ERROR: FFmpeg exited with code " exitCode
+            } else {
+              errorMessage := "ERROR: Output file was not created"
+            }
+            LV2.Modify(row, , , errorMessage)
             failedCount++
           }
         } catch as err {
@@ -390,12 +384,19 @@ ConvertFiles(*) {
       failedCount++
     }
   }
-  SB2.SetText(Format("Process complete. Total files: {1}, Converted files: {2}, Failed: {3}", totalFiles, convertedCount, failedCount))
+  isConverting := false
+  if cancelConvert {
+    cancelConvert := false
+    SB2.SetText("Conversion was canceled by the user.")
+  } else {
+    SB2.SetText(Format("Process complete. Total files: {1}, Converted files: {2}, Failed: {3}", totalFiles, convertedCount, failedCount))
+  }
   btnOK.Text := "Close"
 }
 
 ; Updates the status bar message with the number of duplicate files and total file count.
 SB1Message(dupeCount) {
+  txt := ""
   if dupeCount > 0 {
     txt := dupeCount " files were not added because they are already in the list."
   }
@@ -488,8 +489,11 @@ LoadSettings(*) {
     if !FileExist(p) {
       MsgBox("The specified FFmpeg path does not exist. Please select a valid FFmpeg path.", "Error", "Icon!")
       edtFFmpeg.Text := ""
+    } else {
+      edtFFmpeg.Text := p
     }
-    edtFFmpegParams.Text := IniRead(iniFile, "Settings", "FFMpegParams")
+    ffmpegParams := Trim(IniRead(iniFile, "Settings", "FFMpegParams"))
+    edtFFmpegParams.Text := ffmpegParams
     edtOutputExt.Text := IniRead(iniFile, "Settings", "OutputExt")
   }
   isSettingsChanged := false ; Reset settings changed flag
