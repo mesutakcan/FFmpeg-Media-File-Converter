@@ -65,7 +65,7 @@ FFmpeg Media File Converter is an open-source application developed with AutoHot
 
 ## License
 
-This project is licensed under the [GNU Affero General Public License (AGPL)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/blob/main/LICENSE).
+See the [LICENSE](LICENSE) file for license details.
 
 ## Author
 
