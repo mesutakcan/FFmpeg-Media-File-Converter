@@ -1,6 +1,10 @@
 ## CHANGELOG
 
-### v1.1 
+### v1.0 (04/05/2025)
+
+- First version
+
+### v1.1 (14/06/2025)
 
 - Settings are now saved to and loaded from an INI file.
 - Added "Save settings on Exit" checkbox.
