@@ -1,67 +1,59 @@
 # FFmpeg Media File Converter
 
-FFmpeg Media File Converter is an open-source application developed with AutoHotkey v2.0. It provides an intuitive graphical interface for converting media files using FFmpeg. Users can easily select files, customize FFmpeg parameters, and monitor the conversion process.
+FFmpeg Media File Converter is an open-source desktop application developed with AutoHotkey v2.0. It provides a graphical interface for batch-converting video, audio, and image files using FFmpeg, with customizable presets, live progress monitoring, process control, and per-file logging.
 
 ![Main Interface Screenshot](docs/ss-1.png)
 ![Conversion Status Screenshot](docs/ss-2.png)
 
 ## Features
 
-- **Settings Persistence**: User settings (FFmpeg path, parameters, output extension) are saved to an INI file and automatically loaded on startup.
-- **"Save settings on Exit" Option**: Control whether settings are saved on exit with a simple checkbox.
-- **Drag-and-Drop Support**: Quickly add files by simply dragging and dropping them into the application.
-- **Resizable Interface**: Resize the application window to suit your preferences.
-- **File List Management**: Add, remove, or clear files from the conversion list.
-- **Customizable FFmpeg Parameters**: Specify FFmpeg parameters for advanced control over the conversion process.
-- **Output Format Selection**: Choose the desired output file extension. An extension is required before conversion can start.
-- **Conversion Progress Monitoring**: View the status of each file and overall progress in a dedicated status window.
-- **Cancel Ongoing Conversions**: Request cancellation; the current file finishes before the remaining files are skipped.
-- **Command Line Parameters**: Add files for conversion by passing them as command line arguments when launching the application.
-- **Dynamic Menu System**: Menu and context menu items are dynamically enabled/disabled based on the file list and selection state.
-- **Download & Help Buttons**: Access FFmpeg downloads and documentation directly from the application.
-- **Improved Error Handling**: User-friendly error messages and checks (e.g., for FFmpeg path validity).
+- **Automatic FFmpeg Detection**: Automatically looks for `ffmpeg.exe` next to the application (`ffmpeg.exe`, `ffmpeg\bin\ffmpeg.exe`, `bin\ffmpeg.exe`), in the system `PATH`, and in common installation folders (Program Files, `C:\ffmpeg`, WinGet, Chocolatey). Checks the FFmpeg version and warns when a build older than v5 is detected.
+- **Settings Persistence**: Automatically saves your FFmpeg path, selected profile, parameters, output extension, output folder options, collision policy, and last file filter index to `settings.ini` on exit (falling back to `%AppData%\MediaFileConverter\settings.ini` if the application folder is not writable).
+- **Drag-and-Drop & Command-Line Support**: Add files or folders by dragging and dropping them onto the main window, or by passing paths as command-line arguments (relative paths are resolved from the working directory).
+- **Recursive Media Folder Scanning**: Adding folders recursively scans subfolders for supported video, audio, and image files with a progress indicator, duplicate detection, confirmation for batches over 2,000 files, and `Esc` cancellation when the window is active.
+- **Media File Filters & Reusable Open Dialog**: The file picker groups formats into *All Media Files*, *Video Files*, *Audio Files*, *Image Files*, and *All Files*, remembering the last filter used. Implemented with [OpenFileDialog.ahk](./src/OpenFileDialog.ahk), which can also be reused in other AutoHotkey v2 projects.
+- **File List Management & Quick Actions**: Add, remove, clear, select all, or deselect files. Right-clicking or using the **File** menu lets you open a single selected file with its default application (**Open**) or reveal it in Windows Explorer (**Show in Explorer**). Menu and button states update dynamically based on the list and selection.
+- **Built-in & Custom Profiles**: Includes preset profiles for images (`JPEG`, `PNG`, `WebP`), audio (`WAV`, `MP3`, `AAC`, `FLAC`, `OPUS`), video (`MP4 (H.264 + AAC)`), and audio extraction (`Extract Audio (Copy)`). You can **Add**, **Edit**, and **Delete** profiles, or switch to **Custom** automatically when editing parameters or extensions manually.
+- **Customizable FFmpeg Parameters & Output Extension**: Enter custom FFmpeg parameters (or leave them blank to let FFmpeg choose a codec for the target extension) and pick or type any output extension.
+- **Output Folder & Collision Policies**: Write outputs to the same folder as each source file (**Same as source**) or to a custom output folder (created automatically if missing). Choose how existing target files are handled: **Skip**, **Overwrite**, or **Auto-rename** (`name (1).ext`, etc.).
+- **Command Preview**: Inspect the read-only FFmpeg command line for the currently selected file (or the first file in the list) before starting conversion.
+- **Selected or Batch Conversion**: Convert only the highlighted rows (**Convert selected**) or process the entire queue (**Convert all**).
+- **Conversion Status & Live Progress**: Dedicated resizable **Conversion Status** window displaying per-file status with in-memory anti-aliased GDI+ status icons ([StatusIcons.ahk](./src/StatusIcons.ahk)), elapsed time, conversion speed, duration-based percentage (parsed from FFmpeg's `Duration:` log line and `-progress` output), and overall batch progress.
+- **Pause, Resume & Safe Cancellation**: Pause and resume the active FFmpeg process (`Pause` / `Resume`), or cancel the batch immediately (`Stop` or closing the status window) with automatic cleanup of temporary outputs. A Windows Job Object ensures `ffmpeg.exe` is also terminated if the application closes unexpectedly.
+- **Safe Temporary File Handling**: Conversions write to a temporary `*.converting_<tick><ext>` file first and move it to the final destination only after FFmpeg succeeds. If an overwrite target cannot be replaced (e.g., locked or read-only) or a batch contains duplicate output names, an alternate numbered filename is saved instead of losing data.
+- **Per-File FFmpeg Log Viewer**: Inspect the FFmpeg output log for any row via **Show Log** or by double-clicking a row in the **Conversion Status** list.
+- **Open Output Folder**: Open the output folder—or highlight the selected converted file in Windows Explorer—directly from the **Conversion Status** window.
+- **Resizable Interface & Help Links**: Both the main and status windows are resizable, with quick access to FFmpeg downloads, general documentation, and formats documentation.
 
-## What's New in v1.2
+## Project Structure
 
-- FFmpeg selects a codec based on the output format when the parameters field is blank, avoiding a forced PCM codec for formats such as MP3.
-- Older saved `-acodec pcm_s16le` defaults are automatically treated as blank parameters.
-- Conversion now validates the output extension and reports FFmpeg failures and missing output files.
-- Cancellation requests stop the batch after the current file finishes. Closing the status window during conversion also requests cancellation.
-- Relative file names passed on the command line are resolved from the working directory.
-- Removed global keyboard shortcuts that interfered with editing text fields.
-
-## What's New in v1.1
-
-- Settings are now saved to and loaded from an INI file.
-- Added "Save settings on Exit" checkbox.
-- Menu and context menu items are dynamically enabled/disabled.
-- Unified UI update function for buttons and menus.
-- Added buttons and menu items for FFmpeg download and help.
-- Improved drag & drop and command line file adding.
-- Enhanced status window and resizing.
-- Improved error handling and user feedback.
-- Code refactored for better modularity and readability.
+- [src/MediaFileConverter.ahk](./src/MediaFileConverter.ahk) — Main application script (GUI, conversion queue, settings, and profile management).
+- [src/OpenFileDialog.ahk](./src/OpenFileDialog.ahk) — Multi-select Windows Open File dialog wrapper with custom filters.
+- [src/StatusIcons.ahk](./src/StatusIcons.ahk) — GDI+ status icon generator for the conversion status ListView.
 
 ## Requirements
 
-- **FFmpeg**: Ensure FFmpeg is installed on your system. You can download it from [FFmpeg.org](https://ffmpeg.org/). After downloading, extract the files and note the path to `ffmpeg.exe`.
-- **AutoHotkey v2.0**: To review and run the source code [MediaFileConverter.ahk](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/blob/main/src/MediaFileConverter.ahk), AutoHotkey v2.0 must be installed. Download it from [AutoHotkey.com](https://www.autohotkey.com/).  
-  Note: AutoHotkey installation is not required to run the `MediaFileConverter.exe` file.
+- **FFmpeg**: Ensure FFmpeg is installed on your system (FFmpeg v5 or newer is recommended). You can download it from [FFmpeg.org](https://ffmpeg.org/). If `ffmpeg.exe` is in the application folder, in your system `PATH`, or in a standard install location, it will be detected automatically.
+- **AutoHotkey v2.0**: Required only if you want to run or modify [MediaFileConverter.ahk](./src/MediaFileConverter.ahk) directly from source. Download it from [AutoHotkey.com](https://www.autohotkey.com/).  
+  Note: AutoHotkey installation is not required to run a compiled `MediaFileConverter.exe`.
 
 ## Installation
 
-1. Download `MediaFileConverter.exe` file
-2. Ensure FFmpeg is installed and note its file path (e.g., `C:\Program Files\FFmpeg\bin\ffmpeg.exe`).
-3. Place the `MediaFileConverter.exe` file in a convenient location and double-click to run it.
+1. Download `MediaFileConverter.exe` from the [GitHub Releases](./releases) page.
+2. Ensure FFmpeg is installed (either in your `PATH`, next to the executable, or in a known folder such as `C:\ffmpeg\bin\ffmpeg.exe`).
+3. Launch `MediaFileConverter.exe`.
+
+To run from source instead, open [src/MediaFileConverter.ahk](./src/MediaFileConverter.ahk) with AutoHotkey v2.0.
 
 ## Usage
 
-- Launch the application by running the `MediaFileConverter.exe` file.
-- Drag and drop media files into the application or use the "Add File" button to select files.
-- Specify the FFmpeg executable path if it is not already set.
-- Set a non-empty output file extension. Leave FFmpeg parameters blank to let FFmpeg select a codec based on the output format. For explicit Opus-to-MP3 encoding, use `-c:a libmp3lame -q:a 2`.
-- Click the "Convert" button to start the conversion process.
-- Monitor the progress in the status window. Cancellation takes effect after the currently running file finishes.
+1. Launch the application (`MediaFileConverter.exe` downloaded from Releases, or `src/MediaFileConverter.ahk` when running from source).
+2. Add files or folders by dragging and dropping them onto the window, passing paths on the command line, or clicking **Add files**.
+3. Verify the `FFmpeg.exe` path (auto-detected on startup if available, or select it with `...`).
+4. Choose a **Profile** or customize **FFmpeg Parameters** and **Output Extension** (leave parameters blank to let FFmpeg select a codec based on the output extension).
+5. Select whether to save in **Same as source** or a custom **Output Folder**, choose an **If output exists** policy (**Skip**, **Overwrite**, or **Auto-rename**), and verify the **Command Preview**.
+6. Click **Convert selected** or **Convert all** to begin.
+7. Monitor progress in the **Conversion Status** window: use **Pause**/**Resume** or **Stop** as needed, click **Show Log** (or double-click a row) to inspect FFmpeg output, and click **Open Folder** after conversions complete.
 
 ## License
 
