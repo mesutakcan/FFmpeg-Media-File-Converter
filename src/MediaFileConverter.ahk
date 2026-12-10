@@ -2,7 +2,7 @@
 FFmpeg Media File Converter
 Open source utility that converts media files using FFmpeg.
 =============================
-v2.0
+v2.0.1
 09/12/2026
 =============================
 Mesut Akcan
@@ -10,14 +10,13 @@ makcan@gmail.com
 youtube.com/mesutakcan
 mesutakcan.blogspot.com
 */
+#Requires AutoHotkey v2.0
 
 ;@Ahk2Exe-SetName FFmpeg Media File Converter
 ;@Ahk2Exe-SetDescription Converts media files using FFmpeg
-;@Ahk2Exe-SetFileVersion 2.0
+;@Ahk2Exe-SetFileVersion 2.0.1
 ;@Ahk2Exe-SetCopyright ©2026 Mesut Akcan
 ;@Ahk2Exe-SetMainIcon appicon.ico
-
-#Requires AutoHotkey v2.0
 
 #Include OpenFileDialog.ahk
 #Include StatusIcons.ahk
@@ -26,7 +25,7 @@ if (!A_IsCompiled && FileExist("appicon.ico"))
 	try TraySetIcon("appicon.ico")
 
 appName := "FFmpeg Media File Converter"
-appVer := "v2.0"
+appVer := "v2.0.1"
 
 iniFile := ResolveIniPath()
 knownFiles := Map()
@@ -126,7 +125,7 @@ mainGui := Gui("+Resize +MinSize660x420", appName)
 mainGui.MarginX := mainGui.MarginY := margin
 
 ; FFmpeg selection
-txtFFmpeg := mainGui.AddText("xm ym+5", "FFmpeg.exe:")
+txtFFmpeg := mainGui.AddText("xm ym+5", "&FFmpeg.exe:")
 edtFFmpeg := mainGui.AddEdit("x+10 ym w350")
 SetEditCue(edtFFmpeg, "Path to ffmpeg.exe")
 edtFFmpeg.OnEvent("Change", UpdateCommandPreview)
@@ -134,7 +133,7 @@ edtFFmpeg.OnEvent("Change", UpdateCommandPreview)
 btnBrowse := mainGui.AddButton("x+5 ym", "📂")
 btnBrowse.OnEvent("Click", BrowseFFmpeg)
 
-btnFFmpegDownload := mainGui.AddButton("x+5 ym", "Download FFmpeg")
+btnFFmpegDownload := mainGui.AddButton("x+5 ym", "&Download FFmpeg")
 btnFFmpegDownload.OnEvent("Click", (*) => Run(links.ffmpegDownload))
 
 ; Preset profiles
@@ -154,24 +153,24 @@ defaultProfiles := [
 	{ name: "Extract Audio (Copy)", ext: "m4a", params: "-vn -acodec copy" }
 ]
 customProfileLabel := "Custom"
-txtProfile := mainGui.AddText("xm y+15", "Profile:")
+txtProfile := mainGui.AddText("xm y+15", "&Profile:")
 ddlProfiles := mainGui.AddDropDownList("x+10 yp-4 w280")
 ddlProfiles.OnEvent("Change", OnProfileSelect)
-btnAddProfile := mainGui.AddButton("x+8 yp-1", "Add")
+btnAddProfile := mainGui.AddButton("x+8 yp-1", "&Add")
 btnAddProfile.OnEvent("Click", AddProfile)
-btnEditProfile := mainGui.AddButton("x+4 yp Disabled", "Edit")
+btnEditProfile := mainGui.AddButton("x+4 yp Disabled", "&Edit")
 btnEditProfile.OnEvent("Click", EditProfile)
-btnDelProfile := mainGui.AddButton("x+4 yp Disabled", "Delete")
+btnDelProfile := mainGui.AddButton("x+4 yp Disabled", "&Delete")
 btnDelProfile.OnEvent("Click", DeleteProfile)
 
-txtFFmpegParams := mainGui.AddText("xm y+15", "FFmpeg Parameters:")
+txtFFmpegParams := mainGui.AddText("xm y+15", "FFmpeg Para&meters:")
 edtFFmpegParams := mainGui.AddEdit("x+10 yp-5 w200")
 edtFFmpegParams.OnEvent("Change", OnManualParamsChange)
 
 btnFFmpegHlp := mainGui.AddButton("x+1 yp", "❓")
 btnFFmpegHlp.OnEvent("Click", (*) => Run(links.ffmpegDocs))
 
-txtOutputExt := mainGui.AddText("x+15 yp+5", "Output Extension:")
+txtOutputExt := mainGui.AddText("x+15 yp+5", "Output E&xtension:")
 cmbOutputExt := mainGui.AddComboBox("x+5 yp-5 w75 r12")
 cmbOutputExt.Add(StrSplit(outputExtList, " "))
 cmbOutputExt.OnEvent("Change", (*) => SetTimer(OnManualParamsChange, -20))
@@ -179,17 +178,17 @@ cmbOutputExt.OnEvent("Change", (*) => SetTimer(OnManualParamsChange, -20))
 btnFFmpegFormatHlp := mainGui.AddButton("x+1 yp", "❓")
 btnFFmpegFormatHlp.OnEvent("Click", (*) => Run(links.ffmpegFormats))
 
-txtOutputDir := mainGui.AddText("xm y+15", "Output Folder:")
+txtOutputDir := mainGui.AddText("xm y+15", "Output &Folder:")
 edtOutputDir := mainGui.AddEdit("x+10 yp-5 w170 Disabled")
 edtOutputDir.OnEvent("Change", UpdateCommandPreview)
 
 btnBrowseOutputDir := mainGui.AddButton("x+5 yp Disabled", "📂")
 btnBrowseOutputDir.OnEvent("Click", BrowseOutputDir)
 
-optSameAsSource := mainGui.AddCheckBox("x+10 yp+5 Checked", "Same as source")
+optSameAsSource := mainGui.AddCheckBox("x+10 yp+5 Checked", "Same as &source")
 optSameAsSource.OnEvent("Click", ToggleSameAsSource)
 
-txtOutputExist := mainGui.AddText("x+15 yp", "If output exists:")
+txtOutputExist := mainGui.AddText("x+15 yp", "If output &exists:")
 ddlOutputExist := mainGui.AddDropDownList("x+5 yp-4 w100")
 ddlOutputExist.Add([
 	"Skip",
@@ -199,7 +198,7 @@ ddlOutputExist.Add([
 ddlOutputExist.Choose(1)
 ddlOutputExist.OnEvent("Change", UpdateCommandPreview)
 
-txtCommandPreview := mainGui.AddText("xm y+15", "Command Preview:")
+txtCommandPreview := mainGui.AddText("xm y+15", "Command &Preview:")
 edtCommandPreview := mainGui.AddEdit("x+10 yp-5 w440 r2 Wrap ReadOnly VScroll")
 
 ; --- ListView ---
@@ -279,15 +278,15 @@ progressTxt1 := statusGui.AddText("xm y+10 w200", "File 0 of 0")
 progressTxt2 := statusGui.AddText("x+0 yp w60 Right", "0%")
 progressBar := statusGui.AddProgress("xm y+5 w" statusGuiDim.w - 2 * margin " h20")
 
-btnStop := statusGui.AddButton("xm y+10", "Stop")
+btnStop := statusGui.AddButton("xm y+10", "&Stop")
 btnStop.OnEvent("Click", StopButtonClick)
-btnPause := statusGui.AddButton("x+10 yp w75 Disabled", "Pause")
+btnPause := statusGui.AddButton("x+10 yp w75 Disabled", "&Pause")
 btnPause.OnEvent("Click", TogglePause)
-btnShowLog := statusGui.AddButton("x+10 yp Disabled", "Show Log")
+btnShowLog := statusGui.AddButton("x+10 yp Disabled", "Show &Log")
 btnShowLog.OnEvent("Click", ShowLogButton)
-btnOpenFolder := statusGui.AddButton("x+10 yp Disabled", "Open Folder")
+btnOpenFolder := statusGui.AddButton("x+10 yp Disabled", "Open &Folder")
 btnOpenFolder.OnEvent("Click", OpenOutputFolder)
-btnStatusClose := statusGui.AddButton("x+10 yp Disabled", "Close")
+btnStatusClose := statusGui.AddButton("x+10 yp Disabled", "&Close")
 btnStatusClose.OnEvent("Click", (*) => statusGuiClose())
 SB2 := statusGui.AddStatusBar()
 statusGui.OnEvent("Size", statusGuiSize)
@@ -808,7 +807,7 @@ TogglePause(*) {
 		convState.paused := true
 		btnPause.Text := "Resume"
 		SendMessage(0x410, 3, 0, progressBar)
-		SetRowStatus(convState.row, "Paused - " convState.lastStatus, "wait")
+		SetRowStatus(convState.row, "❚❚ Paused - " convState.lastStatus, "wait")
 		SB2.SetText("Paused: " convState.inputFile)
 	}
 }
@@ -1070,14 +1069,14 @@ StartNextFile() {
 
 		SB2.SetText(inputFile)
 		if !FileExist(inputFile) {
-			SetRowStatus(idx, "ERROR: Source file not found", "error")
+			SetRowStatus(idx, "✖ ERROR: Source file not found", "error")
 			convState.failed++
 			UpdateProgress(idx, convState.total, 100)
 			continue
 		}
 
 		if (StrLower(inputFile) = StrLower(outputFile)) {
-			SetRowStatus(idx, "ERROR: Input and output file cannot be the same", "error")
+			SetRowStatus(idx, "✖ ERROR: Input and output file cannot be the same", "error")
 			convState.failed++
 			UpdateProgress(idx, convState.total, 100)
 			continue
@@ -1095,7 +1094,7 @@ StartNextFile() {
 
 		cmd := '"' convState.ffmpegPath '" -y -hide_banner -nostdin -nostats -loglevel info -progress "' progressFile '" -i "' inputFile '"' convState.params '"' tempOutputFile '"'
 		row := idx
-		SetRowStatus(row, "Converting...", "progress")
+		SetRowStatus(row, "⏳ Converting...", "progress")
 		rowLogs[row] := logFile
 		btnShowLog.Enabled := true
 		LV2.Modify(0, "-Select")
@@ -1108,7 +1107,7 @@ StartNextFile() {
 			if startError {
 				try FileDelete(progressFile)
 				cleanupError := DeleteTemporaryOutput(tempOutputFile)
-				errorText := "ERROR: Failed to start FFmpeg (Windows error " startError ")"
+				errorText := "✖ ERROR: Failed to start FFmpeg (Windows error " startError ")"
 				if cleanupError != ""
 					errorText .= " (temporary output remains at " tempOutputFile ": " cleanupError ")"
 				SetRowStatus(row, errorText, "error")
@@ -1132,7 +1131,7 @@ StartNextFile() {
 		} catch as err {
 			try FileDelete(progressFile)
 			cleanupError := DeleteTemporaryOutput(tempOutputFile)
-			errorText := "ERROR: " err.message
+			errorText := "✖ ERROR: " err.message
 			if cleanupError != ""
 				errorText .= " (temporary output remains at " tempOutputFile ": " cleanupError ")"
 			SetRowStatus(row, errorText, "error")
@@ -1174,7 +1173,7 @@ PollConversion() {
 			moveSucceeded := true
 		}
 		if (moveSucceeded && FileExist(convState.outputFile)) {
-			SetRowStatus(convState.row, "Converted", "ok", convState.fNameExt)
+			SetRowStatus(convState.row, "✔ Converted", "ok", convState.fNameExt)
 			convState.converted++
 			rowOutputs[convState.row] := convState.outputFile
 			convState.usedOutputs[StrLower(convState.outputFile)] := true
@@ -1184,14 +1183,14 @@ PollConversion() {
 			savedAs := SaveAlternateOutput(convState.tempOutputFile, convState.outputFile)
 			if (savedAs != "") {
 				SplitPath(savedAs, &savedName, &savedDir)
-				SetRowStatus(convState.row, "Converted (target could not be replaced)", "ok", savedName)
+				SetRowStatus(convState.row, "✔ Converted (target could not be replaced)", "ok", savedName)
 				convState.converted++
 				rowOutputs[convState.row] := savedAs
 				convState.usedOutputs[StrLower(savedAs)] := true
 				convState.lastOutputDir := savedDir
 			} else {
 				cleanupError := DeleteTemporaryOutput(convState.tempOutputFile)
-				errorText := "ERROR: Failed to move output file"
+				errorText := "✖ ERROR: Failed to move output file"
 				if cleanupError != ""
 					errorText .= " (temporary output remains at " convState.tempOutputFile ": " cleanupError ")"
 				SetRowStatus(convState.row, errorText, "error")
@@ -1201,8 +1200,8 @@ PollConversion() {
 	} else {
 		cleanupError := DeleteTemporaryOutput(convState.tempOutputFile)
 		errorMessage := (exitCode != 0)
-			? "ERROR: FFmpeg exited with code " exitCode
-			: "ERROR: Output file was not created"
+			? "✖ ERROR: FFmpeg exited with code " exitCode
+			: "✖ ERROR: Output file was not created"
 		logLine := LastLogLine(convState.logFile)
 		if logLine != ""
 			errorMessage .= " - " logLine
@@ -1371,9 +1370,9 @@ CancelConversion() {
 	convState.tempOutputFile := ""
 	if (convState.row) {
 		if cleanupError != ""
-			SetRowStatus(convState.row, "Canceled; partial output remains", "error")
+			SetRowStatus(convState.row, "⚠ Canceled; partial output remains", "error")
 		else
-			SetRowStatus(convState.row, "Canceled", "error")
+			SetRowStatus(convState.row, "⚠ Canceled", "error")
 	}
 	Loop convState.total - convState.index
 		SetRowStatus(convState.index + A_Index, "Not started", "wait")
@@ -1869,17 +1868,20 @@ ShowProfileDialog(mode, currentName := "") {
 	pGui := Gui("+Owner" mainGui.Hwnd " -MinimizeBox -MaximizeBox", title)
 	pGui.MarginX := pGui.MarginY := margin
 
-	pGui.AddText("xm ym+3 w115", "Profile Name:")
+	pGui.AddText("xm ym+3 w115", "Profile &Name:")
 	edtName := pGui.AddEdit("x+5 ym w250", mode = "edit" ? currentName : "")
 
-	pGui.AddText("xm y+12 w115", "FFmpeg Parameters:")
+	pGui.AddText("xm y+12 w115", "FFmpeg &Parameters:")
 	edtParams := pGui.AddEdit("x+5 yp-3 w250", mode = "edit" ? profiles[currentName].params : edtFFmpegParams.Text)
 
-	pGui.AddText("xm y+12 w115", "Output Extension:")
+	pGui.AddText("xm y+12 w115", "&Output Extension:")
 	edtExt := pGui.AddEdit("x+5 yp-3 w100", mode = "edit" ? profiles[currentName].ext : cmbOutputExt.Text)
 
-	btnCancel := pGui.AddButton("xm y+15 w80", "Cancel")
-	btnSave := pGui.AddButton("x+10 yp w80 Default", "Save")
+	buttonGroupWidth := 170
+	dialogContentWidth := 370
+	buttonX := margin + Round((dialogContentWidth - buttonGroupWidth) / 2)
+	btnSave := pGui.AddButton("x" buttonX " y+15 w80 Default", "&Save")
+	btnCancel := pGui.AddButton("x+10 w80", "&Cancel")
 
 	CloseDialog(*) {
 		mainGui.Opt("-Disabled")
