@@ -2,8 +2,8 @@
 FFmpeg Media File Converter
 Open source utility that converts media files using FFmpeg.
 =============================
-v2.0.1
-09/12/2026
+v2.0.2
+10/12/2026
 =============================
 Mesut Akcan
 makcan@gmail.com
@@ -14,7 +14,7 @@ mesutakcan.blogspot.com
 
 ;@Ahk2Exe-SetName FFmpeg Media File Converter
 ;@Ahk2Exe-SetDescription Converts media files using FFmpeg
-;@Ahk2Exe-SetFileVersion 2.0.1
+;@Ahk2Exe-SetFileVersion 2.0.2
 ;@Ahk2Exe-SetCopyright ©2026 Mesut Akcan
 ;@Ahk2Exe-SetMainIcon appicon.ico
 
@@ -25,7 +25,7 @@ if (!A_IsCompiled && FileExist("appicon.ico"))
 	try TraySetIcon("appicon.ico")
 
 appName := "FFmpeg Media File Converter"
-appVer := "v2.0.1"
+appVer := "v2.0.2"
 
 iniFile := ResolveIniPath()
 knownFiles := Map()
@@ -150,7 +150,8 @@ defaultProfiles := [
 	{ name: "FLAC (Lossless)", ext: "flac", params: "-c:a flac" },
 	{ name: "OPUS (128k)", ext: "opus", params: "-c:a libopus -b:a 128k" },
 	{ name: "MP4 (H.264 + AAC)", ext: "mp4", params: "-c:v libx264 -crf 23 -c:a aac" },
-	{ name: "Extract Audio (Copy)", ext: "m4a", params: "-vn -acodec copy" }
+	{ name: "Extract Audio (Copy)", ext: "m4a", params: "-vn -acodec copy" },
+	{ name: "Remove Audio (Copy Video)", ext: "mp4", params: "-c:v copy -an" }
 ]
 customProfileLabel := "Custom"
 txtProfile := mainGui.AddText("xm y+15", "&Profile:")
@@ -1679,7 +1680,7 @@ LoadProfiles(selectName := "") {
 		}
 	}
 
-	migrateDefaults := ReadIniInt("DefaultProfilesVersion", 0) < 1
+	migrateDefaults := ReadIniInt("DefaultProfilesVersion", 0) < 2
 	if migrateDefaults {
 		for profile in defaultProfiles {
 			if !profiles.Has(profile.name) {
@@ -1714,7 +1715,7 @@ LoadProfiles(selectName := "") {
 	if migrateDefaults {
 		try {
 			SaveProfiles()
-			IniWrite(1, iniFile, "Settings", "DefaultProfilesVersion")
+			IniWrite(2, iniFile, "Settings", "DefaultProfilesVersion")
 		}
 	}
 
