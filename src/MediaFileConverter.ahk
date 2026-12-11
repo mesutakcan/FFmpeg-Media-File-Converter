@@ -2,8 +2,8 @@
 FFmpeg Media File Converter
 Open source utility that converts media files using FFmpeg.
 =============================
-v2.0.2
-10/12/2026
+v2.0.3
+11/12/2026
 =============================
 Mesut Akcan
 makcan@gmail.com
@@ -14,7 +14,7 @@ mesutakcan.blogspot.com
 
 ;@Ahk2Exe-SetName FFmpeg Media File Converter
 ;@Ahk2Exe-SetDescription Converts media files using FFmpeg
-;@Ahk2Exe-SetFileVersion 2.0.2
+;@Ahk2Exe-SetFileVersion 2.0.3
 ;@Ahk2Exe-SetCopyright ©2026 Mesut Akcan
 ;@Ahk2Exe-SetMainIcon appicon.ico
 
@@ -25,7 +25,7 @@ if (!A_IsCompiled && FileExist("appicon.ico"))
 	try TraySetIcon("appicon.ico")
 
 appName := "FFmpeg Media File Converter"
-appVer := "v2.0.2"
+appVer := "v2.0.3"
 
 iniFile := ResolveIniPath()
 knownFiles := Map()
@@ -128,7 +128,7 @@ mainGui.MarginX := mainGui.MarginY := margin
 txtFFmpeg := mainGui.AddText("xm ym+5", "&FFmpeg.exe:")
 edtFFmpeg := mainGui.AddEdit("x+10 ym w350")
 SetEditCue(edtFFmpeg, "Path to ffmpeg.exe")
-edtFFmpeg.OnEvent("Change", UpdateCommandPreview)
+edtFFmpeg.OnEvent("Change", OnFFmpegPathChange)
 
 btnBrowse := mainGui.AddButton("x+5 ym", "📂")
 btnBrowse.OnEvent("Click", BrowseFFmpeg)
@@ -164,8 +164,8 @@ btnEditProfile.OnEvent("Click", EditProfile)
 btnDelProfile := mainGui.AddButton("x+4 yp Disabled", "&Delete")
 btnDelProfile.OnEvent("Click", DeleteProfile)
 
-txtFFmpegParams := mainGui.AddText("xm y+15", "FFmpeg Para&meters:")
-edtFFmpegParams := mainGui.AddEdit("x+10 yp-5 w200")
+txtFFmpegParams := mainGui.AddText("xm y+15", "Para&meters:")
+edtFFmpegParams := mainGui.AddEdit("x+10 yp-5 w290")
 edtFFmpegParams.OnEvent("Change", OnManualParamsChange)
 
 btnFFmpegHlp := mainGui.AddButton("x+1 yp", "❓")
@@ -307,6 +307,7 @@ if (ffmpegNotice != "") {
 	mainGui.Opt("+OwnDialogs")
 	MsgBox(ffmpegNotice, "FFmpeg", "Iconi")
 }
+btnAdd.Focus()
 
 ; Add menu items to the context menu and the main menu
 AddMenuItems(m) {
@@ -381,10 +382,21 @@ BrowseFFmpeg(*) {
 	if selectedFile := FileSelect(1, edtFFmpeg.Text, "Select FFmpeg", "FFmpeg (ffmpeg.exe)") {
 		if IsValidFFmpeg(selectedFile) {
 			edtFFmpeg.Text := selectedFile
+			SB1.SetText("FFmpeg found: " selectedFile)
 		} else {
 			MsgBox("The selected file is not a valid ffmpeg.exe.", "Error", "Icon!")
 		}
 	}
+}
+
+OnFFmpegPathChange(*) {
+	UpdateCommandPreview()
+	ffmpegPath := Trim(edtFFmpeg.Text)
+	resolvedPath := ResolveFFmpegPath(ffmpegPath)
+	if resolvedPath
+		SB1.SetText("FFmpeg found: " resolvedPath)
+	else
+		SB1.SetText("FFmpeg was not found. Select ffmpeg.exe or use the download button.")
 }
 
 ; Checks if a path is a valid ffmpeg.exe (file exists and is not a directory)
@@ -537,6 +549,7 @@ ClearList(*) {
 	global knownFiles
 	LV1.Delete()
 	knownFiles := Map()
+	SB1.SetText("You can drag and drop files.")
 	UpdateUI()
 }
 
@@ -1449,11 +1462,16 @@ CleanupOnExit(*) {
 
 ; Updates the status bar message with the number of duplicate files and total file count.
 SB1Message(dupeCount) {
+	totalFiles := LV1.GetCount()
+	if (totalFiles = 0) {
+		SB1.SetText("You can drag and drop files.")
+		return
+	}
 	txt := ""
 	if dupeCount > 0 {
 		txt := dupeCount " files were not added because they are already in the list."
 	}
-	txt .= " Total file count: " LV1.GetCount()
+	txt .= " Total file count: " totalFiles
 	SB1.SetText(txt)
 }
 
@@ -1872,7 +1890,7 @@ ShowProfileDialog(mode, currentName := "") {
 	pGui.AddText("xm ym+3 w115", "Profile &Name:")
 	edtName := pGui.AddEdit("x+5 ym w250", mode = "edit" ? currentName : "")
 
-	pGui.AddText("xm y+12 w115", "FFmpeg &Parameters:")
+	pGui.AddText("xm y+12 w115", "&Parameters:")
 	edtParams := pGui.AddEdit("x+5 yp-3 w250", mode = "edit" ? profiles[currentName].params : edtFFmpegParams.Text)
 
 	pGui.AddText("xm y+12 w115", "&Output Extension:")
