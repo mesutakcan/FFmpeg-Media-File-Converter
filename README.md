@@ -1,5 +1,12 @@
 # FFmpeg Media File Converter
 
+[![GitHub release](https://img.shields.io/github/v/release/mesutakcan/FFmpeg-Media-File-Converter)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/releases)
+[![GitHub downloads](https://img.shields.io/github/downloads/mesutakcan/FFmpeg-Media-File-Converter/total)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/releases)
+[![License](https://img.shields.io/github/license/mesutakcan/FFmpeg-Media-File-Converter)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/blob/main/LICENSE)
+[![GitHub issues](https://img.shields.io/github/issues/mesutakcan/FFmpeg-Media-File-Converter)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/issues)
+[![GitHub stars](https://img.shields.io/github/stars/mesutakcan/FFmpeg-Media-File-Converter?style=social)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/mesutakcan/FFmpeg-Media-File-Converter?style=social)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/forks)
+
 FFmpeg Media File Converter is an open-source desktop application developed with AutoHotkey v2.0. It provides a graphical interface for batch-converting video, audio, and image files using FFmpeg, with customizable presets, live progress monitoring, process control, and per-file logging.
 
 ![Main Interface Screenshot](docs/ss-1.png)
@@ -14,7 +21,7 @@ FFmpeg Media File Converter is an open-source desktop application developed with
 - **Media File Filters & Reusable Open Dialog**: The file picker groups formats into *All Media Files*, *Video Files*, *Audio Files*, *Image Files*, and *All Files*, remembering the last filter used. Implemented with [OpenFileDialog.ahk](./src/OpenFileDialog.ahk), which can also be reused in other AutoHotkey v2 projects.
 - **File List Management & Quick Actions**: Add, remove, clear, select all, or deselect files. Right-clicking or using the **File** menu lets you open a single selected file with its default application (**Open**) or reveal it in Windows Explorer (**Show in Explorer**). Menu and button states update dynamically based on the list and selection.
 - **Built-in & Custom Profiles**: Includes preset profiles for images (`JPEG`, `PNG`, `WebP`), audio (`WAV`, `MP3`, `AAC`, `FLAC`, `OPUS`), video (`MP4 (H.264 + AAC)`), and audio extraction (`Extract Audio (Copy)`). You can **Add**, **Edit**, and **Delete** profiles, or switch to **Custom** automatically when editing parameters or extensions manually.
-- **Customizable FFmpeg Parameters & Output Extension**: Enter custom FFmpeg parameters (or leave them blank to let FFmpeg choose a codec for the target extension) and pick or type any output extension.
+- **Customizable Parameters & Output Extension**: Enter custom FFmpeg parameters (or leave them blank to let FFmpeg choose a codec for the target extension) and pick or type any output extension.
 - **Output Folder & Collision Policies**: Write outputs to the same folder as each source file (**Same as source**) or to a custom output folder (created automatically if missing). Choose how existing target files are handled: **Skip**, **Overwrite**, or **Auto-rename** (`name (1).ext`, etc.).
 - **Command Preview**: Inspect the read-only FFmpeg command line for the currently selected file (or the first file in the list) before starting conversion.
 - **Selected or Batch Conversion**: Convert only the highlighted rows (**Convert selected**) or process the entire queue (**Convert all**).
@@ -50,7 +57,7 @@ To run from source instead, open [src/MediaFileConverter.ahk](./src/MediaFileCon
 1. Launch the application (`MediaFileConverter.exe` downloaded from Releases, or `src/MediaFileConverter.ahk` when running from source).
 2. Add files or folders by dragging and dropping them onto the window, passing paths on the command line, or clicking **Add files**.
 3. Verify the `FFmpeg.exe` path (auto-detected on startup if available, or select it with `...`).
-4. Choose a **Profile** or customize **FFmpeg Parameters** and **Output Extension** (leave parameters blank to let FFmpeg select a codec based on the output extension).
+4. Choose a **Profile** or customize **Parameters** and **Output Extension** (leave parameters blank to let FFmpeg select a codec based on the output extension).
 5. Select whether to save in **Same as source** or a custom **Output Folder**, choose an **If output exists** policy (**Skip**, **Overwrite**, or **Auto-rename**), and verify the **Command Preview**.
 6. Click **Convert selected** or **Convert all** to begin.
 7. Monitor progress in the **Conversion Status** window: use **Pause**/**Resume** or **Stop** as needed, click **Show Log** (or double-click a row) to inspect FFmpeg output, and click **Open Folder** after conversions complete.
