@@ -1,5 +1,7 @@
 # FFmpeg Media File Converter
 
+[![AutoHotkey](https://img.shields.io/badge/Language-AutoHotkey_v2-green.svg)](https://www.autohotkey.com/)
+[![Platform](https://img.shields.io/badge/Platform-Windows-blue.svg)](https://www.microsoft.com/windows)
 [![GitHub release](https://img.shields.io/github/v/release/mesutakcan/FFmpeg-Media-File-Converter)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/releases)
 [![GitHub downloads](https://img.shields.io/github/downloads/mesutakcan/FFmpeg-Media-File-Converter/total)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/releases)
 [![License](https://img.shields.io/github/license/mesutakcan/FFmpeg-Media-File-Converter)](https://github.com/mesutakcan/FFmpeg-Media-File-Converter/blob/main/LICENSE)
